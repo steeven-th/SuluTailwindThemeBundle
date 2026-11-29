@@ -365,6 +365,31 @@ services:
             - '@itech_world.sulu_tailwind_theme.third_party_services'
         tags: ['twig.extension']
 
+    # The entity a site speaks for, as JSON-LD. Public: the type select of the
+    # "Site identity" snippet reads its choices through an expression,
+    # service('itech_world.sulu_tailwind_theme.site_identity').
+    itech_world.sulu_tailwind_theme.site_identity:
+        class: ItechWorld\SuluTailwindThemeBundle\Seo\SiteIdentity
+        public: true
+        arguments:
+            $extraTypes: '%itech_world_sulu_tailwind_theme.site_identity.extra_types%'
+            $translator: '@?translator'
+
+    ItechWorld\SuluTailwindThemeBundle\Seo\SiteIdentity: '@itech_world.sulu_tailwind_theme.site_identity'
+
+    ItechWorld\SuluTailwindThemeBundle\Twig\SiteIdentityExtension:
+        arguments:
+            - '@itech_world.sulu_tailwind_theme.site_identity'
+            - '@itech_world.sulu_tailwind_theme.provider'
+        tags: ['twig.extension']
+
+    itech_world.sulu_tailwind_theme.site_identity_audit:
+        class: ItechWorld\SuluTailwindThemeBundle\Seo\SiteIdentityAudit
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@itech_world.sulu_tailwind_theme.site_identity'
+            - '@?sulu_snippet.snippet_area_repository'
+
     ItechWorld\SuluTailwindThemeBundle\Controller\Website\FontController:
         arguments:
             - '@ItechWorld\SuluTailwindThemeBundle\Service\SelfHostedFonts'
@@ -582,6 +607,7 @@ services:
             - '%itech_world_sulu_tailwind_theme.css_output_dir%'
             - '@itech_world.sulu_tailwind_theme.consent_service_audit'
             - '@itech_world.sulu_tailwind_theme.image_ratios'
+            - '@itech_world.sulu_tailwind_theme.site_identity_audit'
         tags:
             - { name: 'console.command' }
 

@@ -390,6 +390,18 @@ An entry also covers its subdomains (`example.com` matches `widget.example.com`)
 
 On a multi-site project each site can pin its own providers — see [Per-site settings](#per-site-settings-multi-site-projects).
 
+### Site identity for search engines (optional)
+
+Create a snippet with the **Site identity** template and assign it to the **Site identity (search engines)** area of a site: its home page then tells search engines who the site belongs to (company, local business, professional service or person), where it works and when it is open, which local searches need. Each site has its own. To offer a more precise LocalBusiness subtype:
+
+```yaml
+itech_world_sulu_tailwind_theme:
+    site_identity:
+        extra_types: [Restaurant, Dentist]
+```
+
+See [Site identity](doc/structured-data.md#site-identity).
+
 ### Declaring the button styles your CSS depends on (optional)
 
 Project CSS that decorates a button style targets its slug (`.iw-button--profile-employer`), which editors can rename in the admin. List those slugs and a theme lacking one is reported by `iw-sulu:theme:compile`, the log, `iw:tailwind-theme:check` and a warning in the Buttons tab of the theme while it is being edited, instead of the rule silently matching nothing:
@@ -726,7 +738,7 @@ Add the theme functions to your `templates/base.html.twig`:
 </body>
 ```
 
-> The `{% block seo_structured_data %}` block is required for article JSON-LD (schema.org) to appear in the `<head>`. Article templates automatically fill this block with NewsArticle, BlogPosting, or Event structured data.
+> The `{% block seo_structured_data %}` block is required for article JSON-LD (schema.org) to appear in the `<head>`. Article templates automatically fill this block with NewsArticle, BlogPosting, or Event structured data, and the page templates with the breadcrumb trail and, on the home page, the identity of the site.
 
 > **Share thumbnail.** `og:image` / `twitter:image` resolve in this order: excerpt image, hero image, then the theme's **Default settings > Images > Sharing > Default share image**. Set that last one and no page is ever shared without a thumbnail. A home page built out of blocks typically has neither of the first two. Do not add your own fallback after these includes: `twitter:card` is derived from the resolved image inside `_twitter_card.html.twig`, so a second set of tags would emit two contradictory `twitter:card` values and crawlers keep the first.
 
@@ -848,7 +860,7 @@ The theme compiles design tokens into **CSS custom properties** and exposes data
 | [Screenshots](doc/screenshots.md) | Visual overview of the admin interface (colors, typography, buttons, blocks, menu) |
 | [Page Templates](doc/page-templates.md) | Modular architecture, creating custom templates, block types, XInclude fragments |
 | [Events and agendas](doc/events.md) | The `iw_events` smart content provider, the Twig functions, and the listing page in agenda mode |
-| [Structured data of articles](doc/structured-data.md) | The JSON-LD of news items and blog posts: dates, authors and their links, publisher |
+| [Structured data](doc/structured-data.md) | The JSON-LD of news items and blog posts (dates, authors and their links, publisher), the identity of the site on its home page, the breadcrumb trail |
 | [CSS Variables Reference](doc/css-variables.md) | All CSS custom properties: colors, palettes, typography, borders, buttons, menu |
 | [Block Variants](doc/css-api/block-variants.md) | `.iw-variant--N` classes, `--iw-variant-*` variables, auto-styled elements, separator styles, `.iw-button--variant` |
 | [Gradients](doc/gradients.md) | Named gradients used like colors: stops, overlay, the solid fallback, how they are stored and compiled |

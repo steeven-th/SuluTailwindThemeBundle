@@ -214,6 +214,24 @@ final class PerWebspaceConfigTest extends TestCase
         $this->processConfig([['events' => ['timezone' => 'Europe/Tarbes']]]);
     }
 
+    #[Test]
+    public function identityTypesAreTheBundlesUnlessTheProjectAddsSome(): void
+    {
+        self::assertSame([], $this->processConfig([])['site_identity']['extra_types']);
+        self::assertSame(
+            ['Restaurant', 'Dentist'],
+            $this->processConfig([['site_identity' => ['extra_types' => ['Restaurant', 'Dentist']]]])['site_identity']['extra_types'],
+        );
+    }
+
+    #[Test]
+    public function itRefusesAnIdentityTypeThatIsNotASchemaName(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->processConfig([['site_identity' => ['extra_types' => ['restaurant']]]]);
+    }
+
     /**
      * Run raw config through the bundle's own definition.
      *

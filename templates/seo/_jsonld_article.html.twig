@@ -53,12 +53,13 @@
     {% set modifiedDate = null %}
 {% endif %}
 
-{# Publisher: the site, named and with its logo as set in the theme menu.
-   Without a site name there is no Organization to describe. #}
-{% set publisherData = null %}
+{# Publisher: the entity of the "Site identity" snippet, under the same @id as
+   on the home page. Without one, the site as named in the theme menu, with
+   its logo. Without a site name either, there is nothing to describe. #}
+{% set publisherData = iw_sulu_tailwind_theme_site_identity_publisher(app.request.locale) %}
 {% set siteConfig = iw_sulu_tailwind_theme_menu_config() %}
 {% set siteName = siteConfig.siteName|default('')|trim %}
-{% if siteName is not empty %}
+{% if publisherData is null and siteName is not empty %}
     {% set publisherData = {'@type': 'Organization', 'name': siteName, 'url': absolute_url(sulu_content_path('/'))} %}
     {% if siteConfig.logoDesktop.id|default(null) is not null %}
         {% set logoMedia = sulu_resolve_media(siteConfig.logoDesktop.id, app.request.locale) %}

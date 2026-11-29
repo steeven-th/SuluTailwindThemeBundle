@@ -106,6 +106,25 @@ class ItechWorldSuluTailwindThemeBundle extends AbstractBundle
                     ->defaultValue([])
                     ->info('Button style slugs the project CSS depends on. Reported by iw-sulu:theme:compile and iw:tailwind-theme:check when a theme lacks one')
                 ->end()
+                ->arrayNode('site_identity')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('extra_types')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                            ->info('LocalBusiness subtypes offered in the "Site identity" snippet on top of Organization, LocalBusiness, ProfessionalService and Person, e.g. [Restaurant, Dentist]. See https://schema.org/LocalBusiness')
+                            // The value is written as is into the JSON-LD, where
+                            // a misspelt type is silently ignored by Google.
+                            ->validate()
+                                ->ifTrue(static fn (array $types): bool => [] !== \array_filter(
+                                    $types,
+                                    static fn (mixed $type): bool => !\is_string($type) || 1 !== \preg_match('/^[A-Z][A-Za-z]+$/', $type),
+                                ))
+                                ->thenInvalid('Each "itech_world_sulu_tailwind_theme.site_identity.extra_types" entry must be a schema.org type name, e.g. "Restaurant": %s')
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('media')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -737,6 +756,10 @@ class ItechWorldSuluTailwindThemeBundle extends AbstractBundle
         $container->parameters()->set(
             'itech_world_sulu_tailwind_theme.fonts.self_host',
             $config['fonts']['self_host'],
+        );
+        $container->parameters()->set(
+            'itech_world_sulu_tailwind_theme.site_identity.extra_types',
+            $config['site_identity']['extra_types'],
         );
         $container->parameters()->set(
             'itech_world_sulu_tailwind_theme.media.ai_label',

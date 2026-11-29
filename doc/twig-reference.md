@@ -662,6 +662,22 @@ An author, organizer or performer block entry as a schema.org `Person`, or `Orga
 
 The web address of an author, organizer or performer: the URL typed for a free name, or the **Website** of the Sulu contact or organization card. A bare host is completed with `https://`, anything else that is not an http(s) address gives an empty string.
 
+### `iw_sulu_tailwind_theme_site_identity_graph(locale)`
+
+The JSON-LD of the home page: the entity of the **Site identity** snippet assigned to the current site, and the `WebSite` it publishes, in one `@graph`. Returns `null` when the site assigns no snippet to the `iw_theme_site_identity` area or the snippet has no name. Rendered by `seo/_jsonld_site_identity.html.twig`. See [Site identity](structured-data.md#site-identity).
+
+```twig
+{% set graph = iw_sulu_tailwind_theme_site_identity_graph(app.request.locale) %}
+```
+
+### `iw_sulu_tailwind_theme_site_identity_publisher(locale)`
+
+The same entity as the `publisher` of an article: its `@type`, `@id`, `name`, `url` and `logo`. Returns `null` without an identity, in which case `seo/_jsonld_article.html.twig` falls back to the site name of the theme menu.
+
+### `iw_sulu_tailwind_theme_is_homepage(resource)`
+
+Whether the `resource` a page template receives is the home page of its site, the root of the page tree. False for any other page, and for an article.
+
 ### `iw_sulu_tailwind_theme_color_scheme(variant, hasBackground)`
 
 Tells whether a block variant renders on a **light** or a **dark** surface. Meant

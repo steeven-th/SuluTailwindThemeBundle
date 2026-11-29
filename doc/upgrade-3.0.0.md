@@ -2988,3 +2988,25 @@ locale in the new **Third-party services** snippet. See
   `data-consent-declared` attribute of the placeholder. The video widget and
   the map no longer pass a `serviceLabel`: the name comes from the inventory.
 
+## Site identity in JSON-LD (new)
+
+The home page can now tell search engines who the site belongs to: an
+`Organization`, a `LocalBusiness`, a `ProfessionalService` or a `Person`, with
+its contact details, its address or only its town, the places it serves, its
+opening hours and its profiles elsewhere. Local searches ("developer + town")
+need it.
+
+- Create a snippet with the new **Site identity** template and assign it to the
+  **Site identity (search engines)** area of each site. Nothing is emitted
+  until then.
+- The default page and article listing templates add it to the home page. A
+  project page template used for the home page includes
+  `seo/_jsonld_site_identity.html.twig`, see
+  [Site identity](structured-data.md#site-identity).
+- The `publisher` of news items and blog posts becomes that entity, under the
+  same `@id`. A site without an identity keeps the publisher built from the
+  site name and logo of the theme menu.
+- A project adds LocalBusiness subtypes with `site_identity.extra_types`.
+- `iw:tailwind-theme:check` reports, per site and locale, an identity without a
+  name, a local business with neither an address nor a served area, and an
+  opening slot it had to leave out.

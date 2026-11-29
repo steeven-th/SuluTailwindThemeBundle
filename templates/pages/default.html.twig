@@ -2,9 +2,14 @@
 {% extends 'base.html.twig' %}
 
 {# Breadcrumb structured data, in the <head> and whatever the display
-   settings: search engines get the trail even when it is not shown. #}
+   settings: search engines get the trail even when it is not shown. The home
+   page carries the identity of the site instead, which its trail of one item
+   leaves room for. #}
 {% block seo_structured_data %}
     {{ parent() }}
+    {% if iw_sulu_tailwind_theme_is_homepage(resource|default(null)) %}
+        {% include '@ItechWorldSuluTailwindTheme/seo/_jsonld_site_identity.html.twig' %}
+    {% endif %}
     {% include '@ItechWorldSuluTailwindTheme/components/_breadcrumb_auto.html.twig' with {
         output: 'jsonld',
         context: 'page',

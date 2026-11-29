@@ -6,6 +6,8 @@ namespace ItechWorld\SuluTailwindThemeBundle\Command;
 
 use ItechWorld\SuluTailwindThemeBundle\Color\ColorSet;
 use ItechWorld\SuluTailwindThemeBundle\Consent\ConsentServiceAudit;
+use ItechWorld\SuluTailwindThemeBundle\Seo\SiteIdentity;
+use ItechWorld\SuluTailwindThemeBundle\Seo\SiteIdentityAudit;
 use ItechWorld\SuluTailwindThemeBundle\Content\Migration\ButtonFieldAudit;
 use ItechWorld\SuluTailwindThemeBundle\Media\ImageRatioCatalog;
 use ItechWorld\SuluTailwindThemeBundle\Repository\ThemeConfigRepository;
@@ -53,6 +55,15 @@ class ThemeCheckCommand extends Command
         'violet', 'purple', 'fuchsia', 'pink', 'rose',
     ];
 
+    /**
+     * What each problem of a site identity means for the site.
+     */
+    private const SITE_IDENTITY_PROBLEMS = [
+        SiteIdentity::PROBLEM_WITHOUT_NAME => 'no name, nothing is emitted.',
+        SiteIdentity::PROBLEM_LOCAL_WITHOUT_PLACE => 'a local business with neither an address nor a served area, which Google treats as incomplete.',
+        SiteIdentity::PROBLEM_INVALID_SLOT => 'an opening slot without a day or an hour, or closing before it opens, left out of the JSON-LD.',
+    ];
+
     public function __construct(
         private readonly ThemeConfigRepository $themeRepository,
         private readonly WebspaceThemeRepository $webspaceThemeRepository,
@@ -67,6 +78,7 @@ class ThemeCheckCommand extends Command
         private readonly string $cssOutputDir,
         private readonly ?ConsentServiceAudit $consentServiceAudit = null,
         private readonly ?ImageRatioCatalog $imageRatios = null,
+        private readonly ?SiteIdentityAudit $siteIdentityAudit = null,
     ) {
         parent::__construct();
     }
@@ -233,6 +245,39 @@ class ThemeCheckCommand extends Command
                     $unknownServices,
                 )) . ': typed into iframe or code blocks, not declared. Add them under itech_world_sulu_tailwind_theme.consent.services, or the admin shows the field empty.',
             ];
+        }
+
+        // ── Check: the identity each site speaks for ──
+        // An incomplete one renders fine and is quietly discounted by Google,
+        // so only a check tells. A site without one is not a problem: the
+        // bundle then emits nothing.
+        if ($this->siteIdentityAudit?->isSupported()) {
+            $webspaceKeys = array_map(static fn ($webspace): string => $webspace->getKey(), $webspaces);
+            foreach ($this->siteIdentityAudit->audit(array_values($webspaceKeys)) as $wsKey => $locales) {
+                $label = 'Site identity "' . $wsKey . '"';
+                if (null === $locales) {
+                    $checks[] = ['<fg=green>✓</>', $label, 'No snippet assigned to the "' . SiteIdentity::SNIPPET_AREA . '" area: no identity JSON-LD'];
+
+                    continue;
+                }
+
+                if ([] === $locales) {
+                    $checks[] = ['<fg=yellow>!</>', $label, 'The assigned snippet is not published in any locale: no identity JSON-LD'];
+
+                    continue;
+                }
+
+                $issues = [];
+                foreach ($locales as $locale => $problems) {
+                    foreach ($problems as $problem) {
+                        $issues[] = $locale . ': ' . self::SITE_IDENTITY_PROBLEMS[$problem];
+                    }
+                }
+
+                $checks[] = [] === $issues
+                    ? ['<fg=green>✓</>', $label, 'Published in ' . implode(', ', array_keys($locales))]
+                    : ['<fg=yellow>!</>', $label, implode(' ', $issues)];
+            }
         }
 
         // ── Check: the project's image ratios ──

@@ -1,0 +1,338 @@
+<?xml version="1.0" ?>
+<!--
+    The entity the site speaks for, published as schema.org JSON-LD on the
+    home page and as the publisher of articles. See doc/structured-data.md.
+
+    Assigned per site through the iw_theme_site_identity area, so two sites of
+    one project can speak for two different entities.
+
+    "Local" fields (coordinates, price range, opening hours) only apply to
+    LocalBusiness and its subtypes, which is every type but Organization and
+    Person: the conditions name those two so that a type added by the project
+    (site_identity.extra_types) gets them too.
+-->
+<template xmlns="http://schemas.sulu.io/template/template"
+          xmlns:xi="http://www.w3.org/2001/XInclude"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/template-1.0.xsd">
+
+    <key>iw_theme_site_identity</key>
+
+    <meta>
+        <title>iw_sulu_tailwind_theme.snippet.site_identity</title>
+    </meta>
+
+    <areas>
+        <area key="iw_theme_site_identity">
+            <meta>
+                <title>iw_sulu_tailwind_theme.snippet.site_identity_area</title>
+            </meta>
+        </area>
+    </areas>
+
+    <properties>
+        <xi:include href="../fragments/snippet-area-notice.xml"
+                    xpointer="xmlns(sulu=http://schemas.sulu.io/template/template) xpointer(/sulu:properties/sulu:property)"/>
+
+        <property name="title" type="text_line" mandatory="true">
+            <meta>
+                <title>iw_sulu_tailwind_theme.snippet_title</title>
+            </meta>
+            <tag name="sulu.node.name"/>
+        </property>
+
+        <section name="entity">
+            <meta>
+                <title>iw_sulu_tailwind_theme.site_identity_section_entity</title>
+            </meta>
+            <properties>
+                <property name="entityType" type="single_select" mandatory="true" colspan="6">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_type</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_type_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="default_value" value="Organization"/>
+                        <param name="values" type="expression"
+                               value="service('itech_world.sulu_tailwind_theme.site_identity').getTypeValues()"/>
+                    </params>
+                </property>
+
+                <property name="name" type="text_line" mandatory="true" colspan="6">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_name</title>
+                    </meta>
+                </property>
+
+                <property name="jobTitle" type="text_line"
+                          visibleCondition="entityType == 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_job_title</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_job_title_info</info_text>
+                    </meta>
+                </property>
+
+                <property name="founder" type="text_line"
+                          visibleCondition="entityType != 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_founder</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_founder_info</info_text>
+                    </meta>
+                </property>
+
+                <property name="description" type="text_area">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_description</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_description_info</info_text>
+                    </meta>
+                </property>
+
+                <property name="url" type="url">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_url</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_url_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="defaults" type="collection">
+                            <param name="scheme" value="https://"/>
+                        </param>
+                        <param name="schemes" type="collection">
+                            <param name="https://"/>
+                            <param name="http://"/>
+                        </param>
+                    </params>
+                </property>
+
+                <property name="priceRange" type="text_line"
+                          visibleCondition="entityType != 'Organization' AND entityType != 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_price_range</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_price_range_info</info_text>
+                    </meta>
+                </property>
+
+                <property name="logo" type="single_media_selection" colspan="6"
+                          visibleCondition="entityType != 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_logo</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_logo_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="types" value="image"/>
+                    </params>
+                </property>
+
+                <property name="image" type="single_media_selection" colspan="6">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_image</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_image_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="types" value="image"/>
+                    </params>
+                </property>
+            </properties>
+        </section>
+
+        <section name="contact">
+            <meta>
+                <title>iw_sulu_tailwind_theme.site_identity_section_contact</title>
+            </meta>
+            <properties>
+                <property name="telephone" type="phone" colspan="6">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_telephone</title>
+                    </meta>
+                </property>
+
+                <property name="email" type="email" colspan="6">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_email</title>
+                    </meta>
+                </property>
+            </properties>
+        </section>
+
+        <section name="place">
+            <meta>
+                <title>iw_sulu_tailwind_theme.site_identity_section_place</title>
+            </meta>
+            <properties>
+                <!-- Hidden by default: a provider working from home does not
+                     publish where they live, and an editor must choose to. -->
+                <property name="addressDisplay" type="single_select">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_address_display</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_address_display_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="default_value" value="none"/>
+                        <param name="values" type="collection">
+                            <param name="none">
+                                <meta><title>iw_sulu_tailwind_theme.site_identity_address_none</title></meta>
+                            </param>
+                            <param name="locality">
+                                <meta><title>iw_sulu_tailwind_theme.site_identity_address_locality</title></meta>
+                            </param>
+                            <param name="full">
+                                <meta><title>iw_sulu_tailwind_theme.site_identity_address_full</title></meta>
+                            </param>
+                        </param>
+                    </params>
+                </property>
+
+                <property name="location" type="location"
+                          visibleCondition="addressDisplay == 'locality' OR addressDisplay == 'full'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_location</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_location_info</info_text>
+                    </meta>
+                </property>
+
+                <block name="areaServed" default-type="area" minOccurs="0"
+                       visibleCondition="entityType != 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_area_served</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_area_served_info</info_text>
+                    </meta>
+                    <types>
+                        <type name="area">
+                            <meta>
+                                <title>iw_sulu_tailwind_theme.site_identity_area</title>
+                            </meta>
+                            <properties>
+                                <property name="name" type="text_line" mandatory="true" colspan="6">
+                                    <meta>
+                                        <title>iw_sulu_tailwind_theme.site_identity_area_name</title>
+                                    </meta>
+                                </property>
+
+                                <property name="level" type="single_select" colspan="6">
+                                    <meta>
+                                        <title>iw_sulu_tailwind_theme.site_identity_area_level</title>
+                                    </meta>
+                                    <params>
+                                        <param name="default_value" value="city"/>
+                                        <param name="values" type="collection">
+                                            <param name="city">
+                                                <meta><title>iw_sulu_tailwind_theme.site_identity_area_city</title></meta>
+                                            </param>
+                                            <param name="administrative_area">
+                                                <meta><title>iw_sulu_tailwind_theme.site_identity_area_administrative</title></meta>
+                                            </param>
+                                            <param name="country">
+                                                <meta><title>iw_sulu_tailwind_theme.site_identity_area_country</title></meta>
+                                            </param>
+                                        </param>
+                                    </params>
+                                </property>
+                            </properties>
+                        </type>
+                    </types>
+                </block>
+            </properties>
+        </section>
+
+        <section name="openingHoursSection">
+            <meta>
+                <title>iw_sulu_tailwind_theme.site_identity_section_opening_hours</title>
+            </meta>
+            <properties>
+                <property name="showOpeningHours" type="checkbox"
+                          visibleCondition="entityType != 'Organization' AND entityType != 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_show_opening_hours</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_show_opening_hours_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                    </params>
+                </property>
+
+                <block name="openingHours" default-type="slot" minOccurs="0"
+                       visibleCondition="showOpeningHours == true AND entityType != 'Organization' AND entityType != 'Person'">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_opening_hours</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_opening_hours_info</info_text>
+                    </meta>
+                    <types>
+                        <type name="slot">
+                            <meta>
+                                <title>iw_sulu_tailwind_theme.site_identity_slot</title>
+                            </meta>
+                            <properties>
+                                <!-- Same field as the schedules of Sulu's own block settings,
+                                     day labels included. -->
+                                <property name="days" type="select" mandatory="true">
+                                    <meta>
+                                        <title>sulu_admin.weekdays</title>
+                                    </meta>
+                                    <params>
+                                        <param name="values" type="collection">
+                                            <param name="monday"><meta><title>sulu_admin.monday</title></meta></param>
+                                            <param name="tuesday"><meta><title>sulu_admin.tuesday</title></meta></param>
+                                            <param name="wednesday"><meta><title>sulu_admin.wednesday</title></meta></param>
+                                            <param name="thursday"><meta><title>sulu_admin.thursday</title></meta></param>
+                                            <param name="friday"><meta><title>sulu_admin.friday</title></meta></param>
+                                            <param name="saturday"><meta><title>sulu_admin.saturday</title></meta></param>
+                                            <param name="sunday"><meta><title>sulu_admin.sunday</title></meta></param>
+                                        </param>
+                                    </params>
+                                </property>
+
+                                <property name="opens" type="time" mandatory="true" colspan="6">
+                                    <meta>
+                                        <title>iw_sulu_tailwind_theme.site_identity_opens</title>
+                                    </meta>
+                                </property>
+
+                                <property name="closes" type="time" mandatory="true" colspan="6">
+                                    <meta>
+                                        <title>iw_sulu_tailwind_theme.site_identity_closes</title>
+                                    </meta>
+                                </property>
+                            </properties>
+                        </type>
+                    </types>
+                </block>
+            </properties>
+        </section>
+
+        <section name="profiles">
+            <meta>
+                <title>iw_sulu_tailwind_theme.site_identity_section_profiles</title>
+            </meta>
+            <properties>
+                <block name="sameAs" default-type="profile" minOccurs="0">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.site_identity_same_as</title>
+                        <info_text>iw_sulu_tailwind_theme.site_identity_same_as_info</info_text>
+                    </meta>
+                    <types>
+                        <type name="profile">
+                            <meta>
+                                <title>iw_sulu_tailwind_theme.site_identity_profile</title>
+                            </meta>
+                            <properties>
+                                <property name="url" type="url" mandatory="true">
+                                    <meta>
+                                        <title>iw_sulu_tailwind_theme.url</title>
+                                    </meta>
+                                    <params>
+                                        <param name="defaults" type="collection">
+                                            <param name="scheme" value="https://"/>
+                                        </param>
+                                        <param name="schemes" type="collection">
+                                            <param name="https://"/>
+                                            <param name="http://"/>
+                                        </param>
+                                    </params>
+                                </property>
+                            </properties>
+                        </type>
+                    </types>
+                </block>
+            </properties>
+        </section>
+    </properties>
+</template>

@@ -1,0 +1,13 @@
+{#
+    JSON-LD of the home page: the entity the site speaks for and the WebSite
+    it publishes, in one @graph. See doc/structured-data.md.
+
+    Filled from the snippet the site assigns to the "Site identity" area.
+    Without one, or without a name in it, nothing is emitted.
+#}
+{% set identityGraph = iw_sulu_tailwind_theme_site_identity_graph(app.request.locale) %}
+{% if identityGraph is not null %}
+<script type="application/ld+json">
+{{ identityGraph|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_PRETTY_PRINT'))|raw }}
+</script>
+{% endif %}
