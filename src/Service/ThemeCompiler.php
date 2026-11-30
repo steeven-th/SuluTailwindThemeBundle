@@ -1393,24 +1393,40 @@ class ThemeCompiler
         // landscape (grid stays one column denser than cards) but bumps the
         // counts so portrait images don't blow the card height.
         //
-        //                Mobile   Tablet   Desktop
+        //                <640px   Tablet   Desktop
         //   cards land.  1        2        2
         //   grid  land.  1        2        3
-        //   cards port.  1        2        3   (= grid landscape)
-        //   grid  port.  2        3        4
+        //   cards port.  1        2        3
+        //   grid  port.  1        2 / 3    4   (3 from 768px)
+        //
+        // Below 640px a portrait card has a row to itself: two columns of
+        // a phone break the titles mid-word. Its image is narrowed instead,
+        // see below.
         //
         // The template adds the modifier class only when the configured
         // image ratio is portrait (width < height), so landscape behaviour
         // is unaffected.
         $css .= ".iw-article-listing--portrait.iw-article-listing--cards { grid-template-columns: 1fr; }\n";
-        $css .= ".iw-article-listing--portrait.iw-article-listing--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n";
+        $css .= ".iw-article-listing--portrait.iw-article-listing--grid { grid-template-columns: 1fr; }\n";
+        $css .= "@media (min-width: 640px) {\n";
+        $css .= "  .iw-article-listing--portrait:is(.iw-article-listing--cards, .iw-article-listing--grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n";
+        $css .= "}\n";
         $css .= "@media (min-width: 768px) {\n";
-        $css .= "  .iw-article-listing--portrait.iw-article-listing--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n";
         $css .= "  .iw-article-listing--portrait.iw-article-listing--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n";
         $css .= "}\n";
         $css .= "@media (min-width: 1024px) {\n";
         $css .= "  .iw-article-listing--portrait.iw-article-listing--cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n";
         $css .= "  .iw-article-listing--portrait.iw-article-listing--grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }\n";
+        $css .= "}\n";
+        // A portrait image as wide as a phone is taller than the screen: on
+        // one column it keeps its ratio at a narrower width, centred. The
+        // radius moves with it since the link around it stays full width.
+        $css .= "@media (max-width: 639.98px) {\n";
+        $css .= "  .iw-article-listing--portrait:is(.iw-article-listing--cards, .iw-article-listing--grid) .iw-article-card__image > * {\n";
+        $css .= "    max-width: var(--iw-article-portrait-image-max-width, 15rem);\n";
+        $css .= "    margin-inline: auto;\n";
+        $css .= "    border-radius: inherit;\n";
+        $css .= "  }\n";
         $css .= "}\n";
         // A list has one card per row: a portrait thumbnail at the usual third
         // of the row would make each row taller than a screen, so it narrows.

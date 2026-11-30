@@ -3242,9 +3242,22 @@ img.object-cover {
 
 /* Portrait images: one more column, as on the article listing pages, so a
    poster does not make every card taller than the screen. A list narrows its
-   thumbnail instead (the compiled card CSS gives it a third of the row). */
-.iw-block-article-list--portrait.iw-block-article-list--grid {
-    grid-template-columns: repeat(2, 1fr);
+   thumbnail instead (the compiled card CSS gives it a third of the row).
+   Below 640px a card has a row to itself, two columns of a phone break the
+   titles mid-word, and its image is narrowed instead: it keeps its ratio at
+   a centred width, the radius following it out of the full-width link. */
+@media (max-width: 639.98px) {
+    .iw-block-article-list--portrait:is(.iw-block-article-list--grid, .iw-block-article-list--cards) .iw-article-card__image > * {
+        max-width: var(--iw-article-portrait-image-max-width, 15rem);
+        margin-inline: auto;
+        border-radius: inherit;
+    }
+}
+
+@media (min-width: 640px) {
+    .iw-block-article-list--portrait.iw-block-article-list--cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (min-width: 768px) {
