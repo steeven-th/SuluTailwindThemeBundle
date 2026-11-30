@@ -6206,6 +6206,95 @@ span.iw-breadcrumbs__separator {
     background-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
+/* Floating toggle (Components > Filter sidebar): on phones the button leaves
+   the page for an edge of the screen, so it follows the scroll, and shows a
+   funnel icon in place of its label. The label stays for screen readers.
+   It sits under the drawer backdrop and over the page. The offcanvas style
+   keeps its button in the page from 768px.
+   Along the edge: top stays under the sticky menu bar, bottom is raised by
+   --iw-article-filters-floating-lift, which the controller sets to the part
+   of the footer in view so the button never covers its links. */
+.iw-article-filters__toggle-icon {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating {
+        position: fixed;
+        z-index: var(--iw-article-filters-floating-z, 45);
+        padding: var(--iw-article-filters-floating-padding, 0.75rem);
+        box-shadow: var(--iw-article-filters-floating-shadow, 0 0.25rem 1rem rgba(0, 0, 0, 0.2));
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-top {
+        top: calc(var(--iw-menu-bar-height, 4rem) + var(--iw-article-filters-floating-gap, 1rem));
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-center {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-bottom {
+        bottom: calc(var(--iw-article-filters-floating-gap, 1rem) + var(--iw-article-filters-floating-lift, 0px));
+    }
+
+    /* The back-to-top button holds the bottom right corner: stand above it,
+       or above the footer once it rises higher than that. */
+    body:has(.iw-back-to-top) .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-right.iw-article-filters__toggle--floating-bottom {
+        bottom: max(
+            calc(var(--iw-back-to-top-offset, 1.5rem) + var(--iw-back-to-top-size, 2.75rem) + var(--iw-article-filters-floating-gap, 1rem)),
+            calc(var(--iw-article-filters-floating-gap, 1rem) + var(--iw-article-filters-floating-lift, 0px))
+        );
+    }
+
+    /* Square on the side touching the edge. */
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-left {
+        left: 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-right {
+        right: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating .iw-article-filters__toggle-icon {
+        display: block;
+        width: var(--iw-article-filters-floating-icon-size, 1.5rem);
+        height: var(--iw-article-filters-floating-icon-size, 1.5rem);
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating .iw-article-filters__toggle-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* The count of active filters rides the corner facing the page. Out
+       there it sits over the page, so it keeps solid colours even on a
+       themed button. */
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating .iw-article-filters__toggle-count {
+        position: absolute;
+        top: -0.375rem;
+        color: var(--iw-article-filters-toggle-count-color, var(--color-surface-on-accent, #fff));
+        background-color: var(--iw-article-filters-toggle-count-bg, var(--color-surface-accent));
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-left .iw-article-filters__toggle-count {
+        right: -0.375rem;
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-right .iw-article-filters__toggle-count {
+        left: -0.375rem;
+    }
+}
+
 /* The sidebar becomes a fixed offcanvas panel sliding in from the left. */
 .iw-article-layout--drawer-armed .iw-article-filters {
     position: fixed;

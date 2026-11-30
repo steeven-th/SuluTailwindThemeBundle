@@ -194,14 +194,26 @@
                    sidebar), iw-button--<style> owns the colors and --themed keeps
                    the count badge legible; empty = the neutral surface style. #}
                 {% set toggleButtonStyle = iw_sulu_tailwind_theme.components_filtersToggleStyle|default('') %}
+                {# Floating: on phones the button sits against an edge of the
+                   screen as a funnel icon, its label kept for screen readers. #}
+                {% set toggleFloating = iw_sulu_tailwind_theme.components_filtersToggleFloating|default('none') %}
+                {% set toggleFloating = toggleFloating in ['left', 'right'] ? toggleFloating : null %}
+                {% set toggleFloatingPosition = iw_sulu_tailwind_theme.components_filtersToggleFloatingPosition|default('bottom') %}
+                {% set toggleFloatingPosition = toggleFloatingPosition in ['top', 'center', 'bottom'] ? toggleFloatingPosition : 'bottom' %}
                 <button type="button"
-                        class="iw-article-filters__toggle{% if toggleButtonStyle is not empty %} iw-button--{{ toggleButtonStyle }} iw-article-filters__toggle--themed{% endif %}"
+                        class="iw-article-filters__toggle{% if toggleButtonStyle is not empty %} iw-button--{{ toggleButtonStyle }} iw-article-filters__toggle--themed{% endif %}{% if toggleFloating %} iw-article-filters__toggle--floating iw-article-filters__toggle--floating-{{ toggleFloating }} iw-article-filters__toggle--floating-{{ toggleFloatingPosition }}{% endif %}"
                         hidden
                         data-article-filters-target="toggle"
                         data-action="article-filters#open"
                         aria-haspopup="dialog"
                         aria-expanded="false"
                         aria-controls="iw-article-filters-panel">
+                    {% if toggleFloating %}
+                        {{ iw_sulu_tailwind_theme_icon('funnel', 'outline', {
+                            'class': 'iw-article-filters__toggle-icon',
+                            'aria-hidden': 'true',
+                        }) }}
+                    {% endif %}
                     <span class="iw-article-filters__toggle-label">{{ 'iw_sulu_tailwind_theme.article.filters_title'|trans }}</span>
                     {% if activeFilterCount > 0 %}
                         <span class="iw-article-filters__toggle-count" aria-hidden="true">{{ activeFilterCount }}</span>

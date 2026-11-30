@@ -160,7 +160,8 @@ class ThemeFormMapper
         // Per-component surface overrides (empty = inherit the global surfaces).
         'components_sidebarBg', 'components_sidebarText', 'components_sidebarMuted',
         'components_sidebarBorder', 'components_sidebarAccent', 'components_sidebarButtonStyle',
-        'components_filtersToggleStyle', 'components_filtersAutoSubmit',
+        'components_filtersToggleStyle', 'components_filtersToggleFloating', 'components_filtersToggleFloatingPosition',
+        'components_filtersAutoSubmit',
         'components_sidebarStyle', 'components_filtersShowSearch', 'components_filtersShowSort',
         'components_filtersShowCategories', 'components_filtersShowTags',
         'components_backToTopEnabled', 'components_backToTopThreshold',

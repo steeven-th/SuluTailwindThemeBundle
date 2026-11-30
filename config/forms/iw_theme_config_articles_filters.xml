@@ -110,6 +110,41 @@
                 <meta><title>iw_sulu_tailwind_theme.components_filters_toggle_style</title></meta>
             </property>
 
+            <!-- On phones the toggle can float against an edge of the screen,
+                 a funnel icon in place of its label, so it follows the scroll. -->
+            <property name="components_filtersToggleFloating" type="single_select" colspan="12">
+                <meta>
+                    <title>iw_sulu_tailwind_theme.components_filters_toggle_floating</title>
+                    <info_text>iw_sulu_tailwind_theme.components_filters_toggle_floating_info</info_text>
+                </meta>
+                <params>
+                    <param name="default_value" value="none"/>
+                    <param name="values" type="collection">
+                        <param name="none"><meta><title>iw_sulu_tailwind_theme.components_filters_toggle_floating_none</title></meta></param>
+                        <param name="left"><meta><title>iw_sulu_tailwind_theme.components_filters_toggle_floating_left</title></meta></param>
+                        <param name="right"><meta><title>iw_sulu_tailwind_theme.components_filters_toggle_floating_right</title></meta></param>
+                    </param>
+                </params>
+            </property>
+
+            <!-- Where along that edge. Top stays under the menu bar, bottom
+                 rises with the footer so it never covers its links. -->
+            <property name="components_filtersToggleFloatingPosition" type="single_select" colspan="12"
+                      visibleCondition="components_filtersToggleFloating == 'left' OR components_filtersToggleFloating == 'right'">
+                <meta>
+                    <title>iw_sulu_tailwind_theme.components_filters_toggle_floating_position</title>
+                    <info_text>iw_sulu_tailwind_theme.components_filters_toggle_floating_position_info</info_text>
+                </meta>
+                <params>
+                    <param name="default_value" value="bottom"/>
+                    <param name="values" type="collection">
+                        <param name="top"><meta><title>iw_sulu_tailwind_theme.components_filters_toggle_floating_position_top</title></meta></param>
+                        <param name="center"><meta><title>iw_sulu_tailwind_theme.components_filters_toggle_floating_position_center</title></meta></param>
+                        <param name="bottom"><meta><title>iw_sulu_tailwind_theme.components_filters_toggle_floating_position_bottom</title></meta></param>
+                    </param>
+                </params>
+            </property>
+
             <property name="sidebarDisplayHeading" type="heading">
                 <params>
                     <param name="label">

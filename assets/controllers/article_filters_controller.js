@@ -26,6 +26,7 @@ import { Controller } from '@hotwired/stimulus';
  * Values:
  *   - autoSubmit: Whether sidebar changes filter automatically (else via Apply)
  *   - searchDelay: Debounce delay (ms) for the search field
+ *   - footer: Selector of the page footer a bottom floating toggle rises above
  *
  * Actions:
  *   - open() / close() / toggle(): Drawer control, the backdrop closes it too
@@ -45,6 +46,7 @@ export default class extends Controller {
         // size; otherwise only below the mobile breakpoint.
         offcanvas: Boolean,
         searchDelay: { type: Number, default: 400 },
+        footer: { type: String, default: '.iw-footer, body > footer, [role="contentinfo"]' },
     };
 
     /** Modifier flagging that the sidebar is currently a drawer (mobile or offcanvas). */
@@ -102,6 +104,8 @@ export default class extends Controller {
         this._onPopState = this._onPopState.bind(this);
         this.element.addEventListener('click', this._onFilterLinkClick);
         window.addEventListener('popstate', this._onPopState);
+
+        this._watchFooter();
     }
 
     disconnect() {
@@ -117,6 +121,12 @@ export default class extends Controller {
         }
         this.element.removeEventListener('click', this._onFilterLinkClick);
         window.removeEventListener('popstate', this._onPopState);
+        if (this._onFooterMove) {
+            window.removeEventListener('scroll', this._onFooterMove);
+            window.removeEventListener('resize', this._onFooterMove);
+            cancelAnimationFrame(this._footerFrame);
+            this._pageObserver?.disconnect();
+        }
     }
 
     /**
@@ -469,6 +479,43 @@ export default class extends Controller {
         if (event.key === 'Escape') {
             this.close();
         }
+    }
+
+    /**
+     * Keep a toggle floating at the bottom of the screen above the footer.
+     *
+     * Fixed to the bottom, it would sit over the last links of the footer once
+     * the visitor scrolls down to them. While the footer is in view the toggle
+     * rises by the part of it that shows, through the CSS variable its bottom
+     * offset reads. The page also changes height without a scroll, when a
+     * filter swaps the results, hence the resize observer.
+     *
+     * @private
+     */
+    _watchFooter() {
+        if (!this.hasToggleTarget || !this.toggleTarget.classList.contains('iw-article-filters__toggle--floating-bottom')) {
+            return;
+        }
+        const footer = document.querySelector(this.footerValue);
+        if (!footer) {
+            return;
+        }
+
+        const update = () => {
+            const lift = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+            this.toggleTarget.style.setProperty('--iw-article-filters-floating-lift', `${Math.round(lift)}px`);
+        };
+        this._onFooterMove = () => {
+            cancelAnimationFrame(this._footerFrame);
+            this._footerFrame = requestAnimationFrame(update);
+        };
+        window.addEventListener('scroll', this._onFooterMove, { passive: true });
+        window.addEventListener('resize', this._onFooterMove, { passive: true });
+        if (typeof ResizeObserver !== 'undefined') {
+            this._pageObserver = new ResizeObserver(this._onFooterMove);
+            this._pageObserver.observe(document.body);
+        }
+        update();
     }
 
     /**
