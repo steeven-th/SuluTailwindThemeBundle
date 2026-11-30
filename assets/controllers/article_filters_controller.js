@@ -28,8 +28,8 @@ import { Controller } from '@hotwired/stimulus';
  *   - searchDelay: Debounce delay (ms) for the search field
  *
  * Actions:
- *   - open() / close() / toggle(): Drawer control
- *   - onSubmit(event): Intercept the form submit and filter over AJAX
+ *   - open() / close() / toggle(): Drawer control, the backdrop closes it too
+ *   - onSubmit(event): Intercept the form submit, filter over AJAX and close the drawer
  *   - onChange(event): Filter on checkbox/sort change (auto-submit only)
  *   - onSearchInput(): Filter after the search debounce (auto-submit only)
  */
@@ -106,6 +106,7 @@ export default class extends Controller {
 
     disconnect() {
         clearTimeout(this._searchTimer);
+        this._request?.abort();
         this._teardownOpenState();
         if (this._mobile) {
             if (this._mobile.removeEventListener) {
@@ -181,7 +182,9 @@ export default class extends Controller {
         }
         event.preventDefault();
         clearTimeout(this._searchTimer);
-        this._navigate(this._formUrl());
+        this._navigate(this._formUrl(), { fromForm: true });
+        // "Apply" is the visitor saying they are done: show them the results.
+        this.close();
     }
 
     /**
@@ -198,7 +201,7 @@ export default class extends Controller {
             return;
         }
         clearTimeout(this._searchTimer);
-        this._navigate(this._formUrl());
+        this._navigate(this._formUrl(), { fromForm: true });
     }
 
     /**
@@ -210,7 +213,7 @@ export default class extends Controller {
         }
         clearTimeout(this._searchTimer);
         this._searchTimer = setTimeout(() => {
-            this._navigate(this._formUrl());
+            this._navigate(this._formUrl(), { fromForm: true });
         }, this.searchDelayValue);
     }
 
@@ -252,18 +255,32 @@ export default class extends Controller {
      * Fetch a filtered URL, swap the results region and push history.
      * Falls back to a hard navigation on any failure.
      *
+     * Only the last request counts. Several categories ticked in a row each
+     * start one, and their answers come back in any order: an older one
+     * re-synced the sidebar to its own URL, unticking the boxes ticked since,
+     * and the next one ticked them back. So each new request aborts the one
+     * in flight.
+     *
      * @param {string} url
-     * @param {{push?: boolean, scrollTop?: boolean}} [options]
+     * @param {{push?: boolean, scrollTop?: boolean, fromForm?: boolean}} [options]
+     *        fromForm: the form already shows this state, so it is not re-synced
+     *        (the visitor may have ticked another box meanwhile)
      * @private
      */
-    async _navigate(url, { push = true, scrollTop = false } = {}) {
+    async _navigate(url, { push = true, scrollTop = false, fromForm = false } = {}) {
         if (!this.hasResultsTarget) {
             window.location = url;
             return;
         }
+        this._request?.abort();
+        const request = new AbortController();
+        this._request = request;
         this._setLoading(true);
         try {
-            const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: request.signal,
+            });
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
@@ -272,10 +289,15 @@ export default class extends Controller {
             if (!fresh) {
                 throw new Error('results fragment not found');
             }
+            if (request.signal.aborted) {
+                return;
+            }
             this.resultsTarget.innerHTML = fresh.innerHTML;
             // Keep the sidebar inputs in sync with the URL we navigated to, so a
             // chip removal / "clear all" / back-forward updates the checkboxes.
-            this._syncFormFromUrl(url);
+            if (!fromForm) {
+                this._syncFormFromUrl(url);
+            }
             if (push) {
                 window.history.pushState({ articleFilters: true }, '', url);
             }
@@ -283,10 +305,17 @@ export default class extends Controller {
                 this.resultsTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         } catch (error) {
-            // Any failure: let the browser do a normal navigation.
+            // A newer request took over: it owns the page now.
+            if (request.signal.aborted) {
+                return;
+            }
+            // Any other failure: let the browser do a normal navigation.
             window.location = url;
         } finally {
-            this._setLoading(false);
+            if (this._request === request) {
+                this._request = null;
+                this._setLoading(false);
+            }
         }
     }
 
