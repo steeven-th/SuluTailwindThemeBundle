@@ -303,6 +303,7 @@ export default class extends Controller {
                 return;
             }
             this.resultsTarget.innerHTML = fresh.innerHTML;
+            this._syncToggleCount(doc);
             // Keep the sidebar inputs in sync with the URL we navigated to, so a
             // chip removal / "clear all" / back-forward updates the checkboxes.
             if (!fromForm) {
@@ -326,6 +327,30 @@ export default class extends Controller {
                 this._request = null;
                 this._setLoading(false);
             }
+        }
+    }
+
+    /**
+     * Copy the active filter count of the fetched page onto the toggle.
+     *
+     * The badge lives on the toggle, outside the swapped results, so it kept
+     * the count of the page first loaded. The server counts, as on a reload.
+     *
+     * @param {Document} doc The fetched page
+     * @private
+     */
+    _syncToggleCount(doc) {
+        if (!this.hasToggleTarget) {
+            return;
+        }
+        const fresh = doc.querySelector('[data-article-filters-target="toggle"] .iw-article-filters__toggle-count');
+        const current = this.toggleTarget.querySelector('.iw-article-filters__toggle-count');
+        if (fresh && current) {
+            current.textContent = fresh.textContent;
+        } else if (fresh) {
+            this.toggleTarget.append(document.importNode(fresh, true));
+        } else if (current) {
+            current.remove();
         }
     }
 

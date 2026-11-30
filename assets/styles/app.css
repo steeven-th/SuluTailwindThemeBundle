@@ -6219,11 +6219,20 @@ span.iw-breadcrumbs__separator {
 }
 
 @media (max-width: 767.98px) {
+    /* The count rides out of the box, so nothing clips it. A theme button
+       with a gradient clips its hover layer to its corners, the layer takes
+       the corners itself here. */
     .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating {
+        overflow: visible;
         position: fixed;
         z-index: var(--iw-article-filters-floating-z, 45);
         padding: var(--iw-article-filters-floating-padding, 0.75rem);
         box-shadow: var(--iw-article-filters-floating-shadow, 0 0.25rem 1rem rgba(0, 0, 0, 0.2));
+    }
+
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating::before,
+    .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating::after {
+        border-radius: inherit;
     }
 
     .iw-article-layout--drawer-armed .iw-article-filters__toggle--floating-top {
