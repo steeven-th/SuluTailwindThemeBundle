@@ -24,6 +24,7 @@ The `.iw-testimonial` subcomponent is shared by the three modes.
 | Class | Role |
 |-------|------|
 | `.iw-testimonial` | Single testimonial container. |
+| `.iw-testimonial--hover` | Animates on hover in `--cards`: movement and hover shadow, from **Blocks > Cards**. A testimonial is never a link, so it loses it when **Apply only to cards with a link** is on. |
 | `.iw-testimonial--slider` | Modifier — slide variant centered with `grid-area: 1/1`. |
 | `.iw-testimonial__quote-icon` | Decorative SVG quote mark above the text. |
 | `.iw-testimonial__quote-icon--lg` | Modifier — larger icon centered, used in `--slider`. |

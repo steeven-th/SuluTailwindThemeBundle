@@ -183,7 +183,10 @@
             </meta>
             <properties>
                 <property name="cardHoverTransform" type="single_select" colspan="6">
-                    <meta><title>iw_sulu_tailwind_theme.articles_card_hover_transform</title></meta>
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.articles_card_hover_transform</title>
+                        <info_text>iw_sulu_tailwind_theme.card_hover_transform_info</info_text>
+                    </meta>
                     <params>
                         <param name="default_value" value="lift"/>
                         <param name="values" type="collection">
@@ -198,7 +201,10 @@
                 </property>
 
                 <property name="cardHoverImage" type="single_select" colspan="6">
-                    <meta><title>iw_sulu_tailwind_theme.articles_card_hover_image</title></meta>
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.articles_card_hover_image</title>
+                        <info_text>iw_sulu_tailwind_theme.card_hover_image_info</info_text>
+                    </meta>
                     <params>
                         <param name="default_value" value="zoom"/>
                         <param name="values" type="collection">
@@ -253,6 +259,18 @@
                           visibleCondition="cardBorder != 'none'">
                     <meta><title>iw_sulu_tailwind_theme.articles_card_hover_border</title></meta>
                     <params><param name="show_palette" value="true"/><param name="allow_gradient" value="true"/></params>
+                </property>
+
+                <!-- The whole hover, image effect and hover shadow included. -->
+                <property name="cardHoverLinksOnly" type="checkbox" colspan="12">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.card_hover_links_only</title>
+                        <info_text>iw_sulu_tailwind_theme.card_hover_links_only_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                        <param name="default_value" value="false"/>
+                    </params>
                 </property>
 
                 <property name="cardShadow" type="iw_theme_shadow_editor" colspan="12">

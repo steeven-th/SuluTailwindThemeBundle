@@ -29,7 +29,7 @@ final class CardHoverContractTest extends TestCase
         $css = self::read('assets/styles/app.css');
 
         self::assertMatchesRegularExpression(
-            '/a\.iw-card:hover \{\s*transform: var\(--iw-cards-hover-transform,/',
+            '/\.iw-card--hover:hover \{\s*transform: var\(--iw-cards-hover-transform,/',
             $css,
             'The hover of the Cards block must come from the token, not from a literal here.',
         );
@@ -103,6 +103,77 @@ final class CardHoverContractTest extends TestCase
                 $formDefault,
                 $matches[1],
             ),
+        );
+    }
+
+    /**
+     * The hover reaches every card, not only the links.
+     *
+     * It was written on `a.iw-card`, so a card the editor left unclickable
+     * kept still whatever Blocks > Cards said. Which cards animate is decided
+     * by the template now, through the `--hover` class.
+     */
+    #[Test]
+    public function theHoverIsNotKeptForTheLinksByTheStylesheet(): void
+    {
+        $css = self::read('assets/styles/app.css');
+
+        // The link colour rules of a clickable card stay on `a.iw-card`, the
+        // movement must not.
+        self::assertDoesNotMatchRegularExpression('/^\s*a\.iw-card:hover \{/m', $css);
+        self::assertStringNotContainsString('.iw-card:hover {', $css, 'The hover shadow must follow --hover too.');
+        self::assertStringNotContainsString('.iw-testimonial:hover {', $css);
+        self::assertStringContainsString('.iw-block-testimonial--cards .iw-testimonial--hover:hover {', $css);
+    }
+
+    /**
+     * Both templates ask the theme which cards animate.
+     */
+    #[Test]
+    public function theTemplatesAskTheThemeWhichCardsAnimate(): void
+    {
+        self::assertStringContainsString(
+            "iw_sulu_tailwind_theme_card_hover_classes('iw-card', wholeCardIsLink)",
+            self::read('templates/blocks/cards/_card.html.twig'),
+        );
+        self::assertStringContainsString(
+            "iw_sulu_tailwind_theme_card_hover_classes('iw-testimonial', false, image: false)",
+            self::read('templates/blocks/testimonial/_style_cards.html.twig'),
+        );
+    }
+
+    /**
+     * The image effect of Blocks > Cards reaches the Cards block.
+     */
+    #[Test]
+    public function theCompilerStylesTheImageOfTheCardsBlock(): void
+    {
+        self::assertStringContainsString(
+            '.iw-card--image-{$key}:hover :is(.iw-card__image, .iw-card__banner) img',
+            self::read('src/Service/ThemeCompiler.php'),
+        );
+    }
+
+    /**
+     * Both tabs offer the setting, off by default, and the copy carries it.
+     */
+    #[Test]
+    public function bothTabsOfferTheLinksOnlySettingOffByDefault(): void
+    {
+        foreach ([
+            'config/forms/iw_theme_config_block_cards.xml' => 'blockCardHoverLinksOnly',
+            'config/forms/iw_theme_config_cards.xml' => 'cardHoverLinksOnly',
+        ] as $form => $field) {
+            self::assertMatchesRegularExpression(
+                '/<property name="' . $field . '" type="checkbox".*?default_value" value="false"/s',
+                self::read($form),
+                \sprintf('%s must offer %s, off by default.', $form, $field),
+            );
+        }
+
+        self::assertSame(
+            'cardHoverLinksOnly',
+            \ItechWorld\SuluTailwindThemeBundle\Service\ThemeCompiler::BLOCK_CARD_KEYS['blockCardHoverLinksOnly'] ?? null,
         );
     }
 

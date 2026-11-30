@@ -282,6 +282,31 @@ for both the displayed address and the map POI popup.
 
 ---
 
+### `iw_sulu_tailwind_theme_card_hover_classes(base, isLink, inBlock = true, image = true)`
+
+Returns the hover classes of a card: `{base}--hover`, plus
+`{base}--image-{effect}` unless the image effect is `none`. Returns an empty
+string for a card that is not a link when the theme keeps the hover for the
+cards with a link. The settings come from **Blocks > Cards** for a card drawn
+by a block, from the **Cards** tab otherwise.
+
+A project template drawing cards of its own calls it to follow the same
+settings as the bundle cards:
+
+```twig
+<a href="{{ url }}" class="iw-card {{ iw_sulu_tailwind_theme_card_hover_classes('iw-card', true, false) }}">…</a>
+```
+
+**Parameters:**
+- `base` (`string`) — The card class the modifiers derive from, e.g. `iw-card`
+- `isLink` (`bool`) — Whether the card is a link as a whole
+- `inBlock` (`bool`) — `true` for a card drawn by a block, `false` for one outside blocks
+- `image` (`bool`) — `false` for a card that never holds an image
+
+**Returns:** `string` — The classes, or an empty string.
+
+---
+
 ### `iw_sulu_tailwind_theme_radius_class(context, blockValue)`
 
 Returns the CSS class to emit for a radius context. When the block field holds

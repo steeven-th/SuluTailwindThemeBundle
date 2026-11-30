@@ -1022,6 +1022,7 @@ class ThemeCompiler
         'blockCardHoverTransform' => 'cardHoverTransform',
         'blockCardHoverDuration' => 'cardHoverDuration',
         'blockCardHoverEasing' => 'cardHoverEasing',
+        'blockCardHoverLinksOnly' => 'cardHoverLinksOnly',
         'blockCardShadow' => 'cardShadow',
     ];
 
@@ -1162,16 +1163,17 @@ class ThemeCompiler
     }
 
     /**
-     * Image hover effect presets for article cards.
+     * Image hover effect presets for cards: article cards, linked page cards
+     * and the cards of the Cards block.
      *
      * Each entry is a tuple [base, hover] of CSS declarations to apply on the
      * card image. Either side can be empty when the effect only needs a hover
-     * transition. The base is applied to `.iw-article-card__image img`, the
-     * hover is scoped under `.iw-article-card--image-<key>:hover`.
+     * transition. The base is applied to the image of a card carrying
+     * `--image-<key>`, the hover is scoped under `--image-<key>:hover`.
      *
      * @var array<string, array{base: string, hover: string}>
      */
-    private const ARTICLE_CARD_IMAGE_EFFECTS = [
+    public const CARD_IMAGE_EFFECTS = [
         'zoom' => ['base' => '', 'hover' => 'transform: scale(1.05);'],
         'zoom-strong' => ['base' => '', 'hover' => 'transform: scale(1.10);'],
         'grayscale' => ['base' => 'filter: grayscale(1);', 'hover' => 'filter: grayscale(0);'],
@@ -1307,7 +1309,7 @@ class ThemeCompiler
 
         // Hover image effect modifiers (image-level filter / scale)
         $css .= "/* Article card — hover image modifiers */\n";
-        foreach (self::ARTICLE_CARD_IMAGE_EFFECTS as $key => $effect) {
+        foreach (self::CARD_IMAGE_EFFECTS as $key => $effect) {
             if ('' !== $effect['base']) {
                 $css .= ".iw-article-card--image-{$key} .iw-article-card__image img { {$effect['base']} }\n";
             }
@@ -1317,6 +1319,12 @@ class ThemeCompiler
                 $css .= ".iw-linked-page-card--image-{$key} .iw-linked-page-card__image img { {$effect['base']} }\n";
             }
             $css .= ".iw-linked-page-card--image-{$key}:hover .iw-linked-page-card__image img { {$effect['hover']} }\n";
+            // The cards of the Cards block, whose image sits in the body or,
+            // in the image-top layout, in a banner above it.
+            if ('' !== $effect['base']) {
+                $css .= ".iw-card--image-{$key} :is(.iw-card__image, .iw-card__banner) img { {$effect['base']} }\n";
+            }
+            $css .= ".iw-card--image-{$key}:hover :is(.iw-card__image, .iw-card__banner) img { {$effect['hover']} }\n";
         }
         $css .= "\n";
 

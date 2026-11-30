@@ -3010,3 +3010,23 @@ need it.
 - `iw:tailwind-theme:check` reports, per site and locale, an identity without a
   name, a local business with neither an address nor a served area, and an
   opening slot it had to leave out.
+
+## Every card animates on hover (changed)
+
+The Cards block moved on hover only for the cards that are links, with no
+setting saying so, and never applied the image effect of **Blocks > Cards**.
+Every card of a block now animates by default: movement, image effect and
+hover shadow. Testimonials in cards do too.
+
+- **Blocks > Cards** and the **Cards** tab get **Apply only to cards with a
+  link**, off by default. On, a card that is not a link gets no hover at all
+  and keeps its resting look. A theme saved before behaves as off.
+- Sites whose cards were not links will see them move, and their images
+  zoom: the image effect defaults to a subtle zoom. Set the animations to
+  **None**, or turn the new setting on, to keep them still.
+- **A template override** of `blocks/cards/_card.html.twig` or of
+  `blocks/testimonial/_style_cards.html.twig` adds the classes returned by
+  `iw_sulu_tailwind_theme_card_hover_classes()`. The hover now hangs off
+  `.iw-card--hover` and `.iw-testimonial--hover`, not off `a.iw-card` or
+  `.iw-testimonial`. A project template drawing `.iw-card` elements calls the
+  same function, see the [Twig reference](twig-reference.md).

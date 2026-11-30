@@ -46,6 +46,8 @@ That is why there is no "bordered", "elevated" or "minimal" layout: the first tw
 | `.iw-card` | One card. Full height, so a row of cards has a straight bottom edge. Background and border come from the card surface of the variant, and it wears `.iw-surface--card` so the text on it follows too. A highlighted card wears `.iw-surface--accent` instead. |
 | `.iw-card--stacked` / `--image-top` / `--horizontal` | Layout modifier, mirroring the block. Only `--horizontal` carries rules, turning the body into a two-column grid; the other two are hooks for a project to style. |
 | `.iw-card--shadow` | Optional shadow, on any layout. |
+| `.iw-card--hover` | The card animates on hover: movement (`--iw-cards-hover-transform`), hover shadow and image effect. Every card carries it, unless **Blocks > Cards > Apply only to cards with a link** is on and the card is not a link. A card without it keeps its resting look. |
+| `.iw-card--image-zoom` / `--image-zoom-strong` / `--image-grayscale` / `--image-brightness` | Effect on the image on hover, from **Blocks > Cards**, on a card carrying `--hover`. The image stays clipped by `.iw-card__image` or `.iw-card__banner`. Under `prefers-reduced-motion` neither the card nor the image moves, the colour effects stay. |
 | `.iw-card--highlighted` | Takes the **accent surface** of the variant. That surface owns the colour of the text on it, so the card stays legible whatever the accent is, which a plain background could not promise. |
 | `.iw-card__banner` | Image banner of the `image_top` layout. |
 | `.iw-card__body` | Padding and vertical rhythm. Dropped on a bare card, where there is no frame to pad against. |

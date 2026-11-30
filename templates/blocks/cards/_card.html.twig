@@ -70,8 +70,12 @@
 {% set cardButtonsView = cardView.ctaButtons|default([]) %}
 {% set hasButtons = cardButtons is iterable and cardButtons|length > 0 %}
 
+{#- Whether it animates on hover, and how its image does, comes from Blocks >
+    Cards: every card by default, only the links when the theme says so. -#}
+{% set hoverClasses = iw_sulu_tailwind_theme_card_hover_classes('iw-card', wholeCardIsLink) %}
+
 <{{ wholeCardIsLink ? 'a' : 'div' }}
-    class="iw-card iw-card--{{ style|replace({'_': '-'}) }}{{ shadow|default(false) ? ' iw-card--shadow' : '' }}{{ highlighted ? ' iw-card--highlighted iw-surface--accent' : ' iw-surface--card' }} {{ cardRadius|default('') }}"
+    class="iw-card iw-card--{{ style|replace({'_': '-'}) }}{{ shadow|default(false) ? ' iw-card--shadow' : '' }}{{ highlighted ? ' iw-card--highlighted iw-surface--accent' : ' iw-surface--card' }} {{ hoverClasses }} {{ cardRadius|default('') }}"
     {% if wholeCardIsLink %}
         {{ links.attrs(cardLink) }}
     {% endif %}

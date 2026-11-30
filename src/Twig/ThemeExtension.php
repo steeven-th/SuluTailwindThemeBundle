@@ -143,6 +143,7 @@ class ThemeExtension extends AbstractExtension implements GlobalsInterface, Rese
             new TwigFunction('iw_sulu_tailwind_theme_upload_max_size', $this->getUploadMaxSize(...)),
             new TwigFunction('iw_sulu_tailwind_theme_location_address', $this->getLocationAddress(...)),
             new TwigFunction('iw_sulu_tailwind_theme_radius_class', $this->getRadiusClass(...)),
+            new TwigFunction('iw_sulu_tailwind_theme_card_hover_classes', $this->getCardHoverClasses(...)),
             new TwigFunction('iw_sulu_tailwind_theme_effective_radius', $this->getEffectiveRadius(...)),
             new TwigFunction('iw_sulu_tailwind_theme_padding_class', $this->getPaddingClass(...)),
             new TwigFunction('iw_sulu_tailwind_theme_effective_padding', $this->getEffectivePadding(...)),
@@ -194,6 +195,44 @@ class ThemeExtension extends AbstractExtension implements GlobalsInterface, Rese
                 'needs_environment' => true,
             ]),
         ];
+    }
+
+    /**
+     * The hover classes of a card, from Blocks > Cards or from the Cards tab.
+     *
+     * Every card animates on hover by default, link or not. The "only cards
+     * with a link" setting keeps the whole hover (movement, image effect and
+     * hover shadow) for the cards that are links, since a card rising under
+     * the pointer suggests it can be clicked. A card left out gets no class
+     * and keeps its resting look.
+     *
+     * Usable by a project template drawing cards of its own, which then follows
+     * the same settings:
+     *
+     *     <a class="iw-card {{ iw_sulu_tailwind_theme_card_hover_classes('iw-card', true, false) }}">
+     *
+     * @param string $base    The card class the modifiers derive from, e.g. "iw-card"
+     * @param bool   $isLink  Whether the card is a link as a whole
+     * @param bool   $inBlock True for a card drawn by a block (Blocks > Cards), false for one outside (Cards tab)
+     * @param bool   $image   False for a card that never holds an image, which needs no image effect class
+     *
+     * @return string "{base}--hover", plus "{base}--image-{effect}" unless the image effect is none, or ""
+     */
+    public function getCardHoverClasses(string $base, bool $isLink, bool $inBlock = true, bool $image = true): string
+    {
+        $tokens = $this->themeProvider->getTokens();
+        $linksOnly = (bool) ($tokens[$inBlock ? 'blockCardHoverLinksOnly' : 'cardHoverLinksOnly'] ?? false);
+        if ($linksOnly && !$isLink) {
+            return '';
+        }
+
+        $classes = [$base . '--hover'];
+        $effect = (string) ($tokens[$inBlock ? 'blockCardHoverImage' : 'cardHoverImage'] ?? 'zoom');
+        if ($image && \array_key_exists($effect, ThemeCompiler::CARD_IMAGE_EFFECTS)) {
+            $classes[] = $base . '--image-' . $effect;
+        }
+
+        return implode(' ', $classes);
     }
 
     /**

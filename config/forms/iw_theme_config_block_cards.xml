@@ -128,7 +128,10 @@
                 </property>
 
                 <property name="blockCardHoverImage" type="single_select" colspan="4">
-                    <meta><title>iw_sulu_tailwind_theme.articles_card_hover_image</title></meta>
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.articles_card_hover_image</title>
+                        <info_text>iw_sulu_tailwind_theme.block_card_hover_image_info</info_text>
+                    </meta>
                     <params>
                         <param name="default_value" value="zoom"/>
                         <param name="values" type="collection">
@@ -149,7 +152,10 @@
             </meta>
             <properties>
                 <property name="blockCardHoverTransform" type="single_select" colspan="4">
-                    <meta><title>iw_sulu_tailwind_theme.articles_card_hover_transform</title></meta>
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.articles_card_hover_transform</title>
+                        <info_text>iw_sulu_tailwind_theme.block_card_hover_transform_info</info_text>
+                    </meta>
                     <params>
                         <param name="default_value" value="lift"/>
                         <param name="values" type="collection">
@@ -186,6 +192,18 @@
                             <param name="ease-in-out"><meta><title>iw_sulu_tailwind_theme.articles_card_hover_easing_ease_in_out</title></meta></param>
                             <param name="bounce"><meta><title>iw_sulu_tailwind_theme.articles_card_hover_easing_bounce</title></meta></param>
                         </param>
+                    </params>
+                </property>
+
+                <!-- The whole hover, image effect and hover shadow included. -->
+                <property name="blockCardHoverLinksOnly" type="checkbox" colspan="12">
+                    <meta>
+                        <title>iw_sulu_tailwind_theme.card_hover_links_only</title>
+                        <info_text>iw_sulu_tailwind_theme.block_card_hover_links_only_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                        <param name="default_value" value="false"/>
                     </params>
                 </property>
 

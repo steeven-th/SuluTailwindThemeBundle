@@ -21,6 +21,7 @@ export const BLOCK_CARD_KEYS: {[string]: string} = {
     blockCardHoverTransform: 'cardHoverTransform',
     blockCardHoverDuration: 'cardHoverDuration',
     blockCardHoverEasing: 'cardHoverEasing',
+    blockCardHoverLinksOnly: 'cardHoverLinksOnly',
     blockCardShadow: 'cardShadow',
 };
 

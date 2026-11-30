@@ -208,13 +208,14 @@ class ThemeFormMapper
         'cardBorder', 'cardBorderWidth', 'cardBorderStyle',
         'cardShadow', 'cardShadowColor', 'cardShadowHoverColor',
         'cardHoverTransform', 'cardHoverImage', 'cardHoverBorder',
-        'cardHoverDuration', 'cardHoverEasing',
+        'cardHoverDuration', 'cardHoverEasing', 'cardHoverLinksOnly',
         'cardTitleColor', 'cardTitleHoverColor', 'cardTextColor', 'cardBadgeBg', 'cardBadgeText',
         'cardTitleSize', 'cardTextSize',
         // Cards drawn by blocks (Blocks > Cards), twins of the card* keys above.
         'blockCardTitleSize', 'blockCardTextSize', 'blockCardPadding',
         'blockCardImageRatio', 'blockCardImageInset', 'blockCardHoverImage',
         'blockCardHoverTransform', 'blockCardHoverDuration', 'blockCardHoverEasing',
+        'blockCardHoverLinksOnly',
         'blockCardShadow',
         // Site-wide image delivery (picture avif/webp pipeline).
         'imageAvif',
